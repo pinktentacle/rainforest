@@ -16,7 +16,17 @@ engine.name = "Rainforest"
 
 local SCENE = include("lib/scene")
 local SPR = include("lib/sprites")
+local Splash = include("lib/splash")
 local DATA = _path.data .. "rainforest/"
+local splash_t0 = nil      -- the opening plays until splash_t0 + Splash.DUR, or a key
+
+local function splashing()
+  return splash_t0 ~= nil and util.time() < splash_t0 + Splash.DUR
+end
+local function skip_splash()
+  if splashing() then splash_t0 = nil; return true end
+  return false
+end
 
 -- ---------------------------------------------------------------- the sounds
 
@@ -843,6 +853,11 @@ local function show(label, value, bar, hint)
 end
 
 function redraw()
+  if splashing() then
+    Splash.draw(util.time() - splash_t0)
+    screen.update()
+    return
+  end
   screen.clear()
   screen.aa(0)
   screen.line_width(1)
@@ -1061,6 +1076,7 @@ local function show_param(i)
 end
 
 function enc(n, d)
+  if skip_splash() then return end
   if n == 1 then
     if params:get("clock") == 2 then params:set("clock", 1) end
     hour = (hour + d * 0.25) % 24
@@ -1077,6 +1093,7 @@ function enc(n, d)
 end
 
 function key(n, z)
+  if z == 1 and n > 1 and skip_splash() then return end
   if z == 0 then return end
   if n == 2 then
     params:set("weather", living and 1 or 2)
@@ -1089,6 +1106,20 @@ end
 -- the grid, if there is one: a fader for each setting
 local function grid_redraw()
   g:all(0)
+  if splashing() then
+    -- the opening: rain running down the keys, fading out with it
+    local t = util.time() - splash_t0
+    local fade = util.clamp(Splash.DUR - t, 0, 1)
+    for x = 1, 16 do
+      local head = (t * 9 + x * 5.3) % 11
+      for y = 1, 8 do
+        local d = head - y
+        if d >= 0 and d < 3 then g:led(x, y, math.floor((6 - d * 2) * fade + 0.5)) end
+      end
+    end
+    g:refresh()
+    return
+  end
   for i, p in ipairs(PARAMS) do
     local v = math.floor(P(p.id) * 8 + 0.5)
     for y = 1, 8 do g:led(i, 9 - y, y <= v and (i == sel and 13 or 8) or 1) end
@@ -1097,6 +1128,7 @@ local function grid_redraw()
 end
 
 g.key = function(x, y, z)
+  if z == 1 and skip_splash() then return end
   if z == 0 or x > #PARAMS then return end
   sel = x
   params:set(PARAMS[x].id, (8 - y) / 7)
@@ -1181,6 +1213,9 @@ function init()
   weather.target = P("rain")
   weather.next_change = 30
   last_t = util.time()
+  -- the opening starts once the sounds and pictures are loaded, so none of
+  -- it is missed
+  splash_t0 = util.time()
   -- a fault in a frame says so once and stops, rather than every frame
   sound_metro = metro.init(function()
     local ok, err = pcall(send_levels)
