@@ -95,6 +95,11 @@ local IMG = {}
 local stars = {}
 local redraw_metro, sound_metro = nil, nil
 local g = grid.connect()
+-- the grid's keys across and down: 8 x 8, 16 x 8 or 16 x 16
+local function grid_size()
+  local c, r = g.cols or 0, g.rows or 0
+  return c > 0 and math.min(c, 16) or 16, r > 0 and math.min(r, 16) or 8
+end
 
 local function P(id) return params:get(id) end
 
@@ -1103,17 +1108,21 @@ function key(n, z)
   end
 end
 
--- the grid, if there is one: a fader for each setting
+-- the grid, if there is one: a fader for each setting, as tall as the grid;
+-- on eight columns they stand on two floors, half as tall
+local function grid_fader_height(cols, rows) return rows // math.ceil(#PARAMS / cols) end
+
 local function grid_redraw()
+  local cols, rows = grid_size()
   g:all(0)
   if splashing() then
     -- the opening: rain running down the keys, fading out with it
     local t = util.time() - splash_t0
     local fade = util.clamp(Splash.DUR - t, 0, 1)
-    for x = 1, 16 do
+    for x = 1, cols do
       local head = (t * 9 + x * 5.3) % 11
-      for y = 1, 8 do
-        local d = head - y
+      for y = 1, rows do
+        local d = head - ((y - 0.5) * 8 / rows + 0.5)
         if d >= 0 and d < 3 then g:led(x, y, math.floor((6 - d * 2) * fade + 0.5)) end
       end
     end
@@ -1121,18 +1130,25 @@ local function grid_redraw()
     return
   end
   for i, p in ipairs(PARAMS) do
-    local v = math.floor(P(p.id) * 8 + 0.5)
-    for y = 1, 8 do g:led(i, 9 - y, y <= v and (i == sel and 13 or 8) or 1) end
+    -- as many keys lit as the one that sets this value is high
+    local h = grid_fader_height(cols, rows)
+    local v = P(p.id) > 0 and math.floor(P(p.id) * (h - 1) + 0.5) + 1 or 0
+    local x, foot = (i - 1) % cols + 1, ((i - 1) // cols + 1) * h
+    for k = 1, h do g:led(x, foot + 1 - k, k <= v and (i == sel and 13 or 8) or 1) end
   end
   g:refresh()
 end
 
 g.key = function(x, y, z)
   if z == 1 and skip_splash() then return end
-  if z == 0 or x > #PARAMS then return end
-  sel = x
-  params:set(PARAMS[x].id, (8 - y) / 7)
-  show_param(x)
+  if z == 0 then return end
+  local cols, rows = grid_size()
+  local h = grid_fader_height(cols, rows)
+  local i = (y - 1) // h * cols + x
+  if i > #PARAMS then return end
+  sel = i
+  params:set(PARAMS[i].id, (h - 1 - (y - 1) % h) / (h - 1))
+  show_param(i)
 end
 
 -- ---------------------------------------------------------------- life

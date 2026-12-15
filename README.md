@@ -28,7 +28,9 @@ the day.
 The settings: rain, wind, thunder, birds, monkeys, jaguar, woodpecker,
 cicadas, insects, frogs, stream, waterfall, drips, variety (how many kinds of
 animals) and space (reverb). The screen says under each one what it does.
-A grid, if there is one, has a fader for each.
+A grid, if there is one (64, 128 or 256), has a fader for each: eight keys
+tall on a 128, sixteen on a 256; on a 64 four keys tall, the first eight
+settings above the others.
 
 ## Credits
 
