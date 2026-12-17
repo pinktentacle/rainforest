@@ -1,12 +1,11 @@
 # rainforest
 
+![the opening](screenshots/opening.png)
+
 A rainforest for norns, alive. Rain that comes and goes, birds at first light,
 monkeys, frogs after the rain, a jaguar on the bank at night, storms passing
 over — and on the screen, the forest it all comes from, through the hours of
 the day.
-
-![dawn in the forest](screenshots/dawn.png)
-![a storm](screenshots/storm.png)
 
 ## Install
 
@@ -24,6 +23,17 @@ the day.
 | E3 | change it |
 | K2 | weather: *living* (showers come and go by themselves) or *still* |
 | K3 | lightning, now |
+
+The screen shows the forest at the hour you set with E1. Here it is dawn, with
+birds crossing the sky and perched in the branches.
+
+![dawn in the forest](screenshots/dawn.png)
+
+When it rains, the drops fall across the screen as slanting streaks.
+The bolt at the top is lightning, which K3 makes
+whenever you like.
+
+![a storm](screenshots/storm.png)
 
 The settings: rain, wind, thunder, birds, monkeys, jaguar, woodpecker,
 cicadas, insects, frogs, stream, waterfall, drips, variety (how many kinds of
